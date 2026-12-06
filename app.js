@@ -1043,7 +1043,6 @@ function battleSkillHtml(s, organized = false, relatedSkills = []) {
     ${skillHeadHtml(s, `アクティブスキル：${s.name || ''}`)}
     ${(s.levels || []).map(l => `<div class="skill-title">Lv ${escapeHtml(l.toLevel)} / 消費SP ${escapeHtml(l.maxSp)}</div>
       ${organized ? organizedSkillHtml(l.text, l.effects, relatedSkills, l.toLevel) : `<div class="skill-text">${escapeHtml(l.text)}</div>`}
-      ${sourceWarningsHtml(l.dataWarnings)}
       `).join('<hr>')}
   </div>`;
 }
@@ -1057,7 +1056,6 @@ function passiveHtml(s, organized = false, relatedSkills = []) {
   return `<div class="card">
     ${skillHeadHtml(s, `パッシブスキル：${s.name || ''}`, [`開花 ${s.breakthrough ?? ''}`])}
     ${organized ? organizedSkillHtml(s.text, s.effects, relatedSkills) : `<div class="skill-text">${escapeHtml(s.text || '')}</div>`}
-    ${sourceWarningsHtml(s.dataWarnings)}
     ${linked}
   </div>`;
 }
@@ -1065,11 +1063,6 @@ function passiveHtml(s, organized = false, relatedSkills = []) {
 function skillMainText(skill) {
   const level = (skill?.levels || [])[0];
   return skill?.text || skill?.Text || skill?.DescriptionLong || level?.text || '';
-}
-
-function sourceWarningsHtml(warnings) {
-  const messages = [...new Set((warnings || []).map(warning => typeof warning === 'string' ? warning : warning.message).filter(Boolean))];
-  return messages.length ? `<aside class="source-warning" role="note"><strong>原文と参照データに違いがあります</strong><ul>${messages.map(message => `<li>${escapeHtml(message)}</li>`).join('')}</ul><p>数値の比較・合計はデータ側の値を使用しています。ゲーム内の実際の効果は未確認です。</p></aside>` : '';
 }
 
 function skillMainEffects(skill, fallback = []) {
@@ -1088,7 +1081,6 @@ function memoSkillEntryHtml({skill = {}, title = '', meta = [], text = '', effec
       <div class="memo-skill-name">${escapeHtml(title || skill.name || skill.Name || '')}</div>
       ${chips ? `<div class="skill-meta">${chips}</div>` : ''}
       ${shownText ? `<div class="skill-text compact">${escapeHtml(shownText)}</div>` : ''}
-      ${sourceWarningsHtml(skill.calculationWarnings?.length ? skill.calculationWarnings : skill.dataWarnings)}
     </div>
   </div>`;
 }
@@ -1104,7 +1096,7 @@ function compactNumberRanges(values) {
   return ranges.map(r => r.from === r.to ? String(r.from) : `${r.from}-${r.to}`).join(', ');
 }
 
-function memoSkillRowHtml({skill = {}, title = '', awakenings = [], meta = [], text = '', effects = [], techPairs = [], effectLabel = '効果', boostNote = '', appliedBoost = null, conditionalEstimate = null, dataWarnings = null}) {
+function memoSkillRowHtml({skill = {}, title = '', awakenings = [], meta = [], text = '', effects = [], techPairs = [], effectLabel = '効果', boostNote = '', appliedBoost = null, conditionalEstimate = null}) {
   const shownText = text || skillMainText(skill);
   const shownEffects = uniqueEffects(skillMainEffects(skill, effects));
   const iconSrc = skillIconSrc(skill);
@@ -1118,7 +1110,6 @@ function memoSkillRowHtml({skill = {}, title = '', awakenings = [], meta = [], t
       ${shownText ? `<div class="skill-text compact">${escapeHtml(shownText)}</div>` : ''}
       ${memoAppliedBoostHtml(appliedBoost)}
       ${memoConditionalEstimateHtml(conditionalEstimate)}
-      ${sourceWarningsHtml(dataWarnings || skill.dataWarnings)}
     </div>
   </div>`;
 }
@@ -1299,7 +1290,6 @@ function topAwakeningSummaryHtml(title, rows) {
           <div class="summary-skill-sub">${escapeHtml(r.text)}</div>
           ${memoAppliedBoostHtml(r.appliedBoost)}
           ${memoConditionalEstimateHtml(r.conditionalEstimate)}
-          ${sourceWarningsHtml(r.dataWarnings || r.skill?.dataWarnings)}
         </div>
       </div>`;
       }).join('')}
@@ -1328,7 +1318,6 @@ function centerAwakeningRows(x) {
     effects: s.effects || [],
     appliedBoost: s.appliedBoost || null,
     conditionalEstimate: s.conditionalEstimate || null,
-    dataWarnings: s.dataWarnings || [],
     techPairs: [['MemoriaSkillMapping', s.Id], ['MemoriaSkill', s.MemoriaSkillId], ['Slot', slotLabel(s)]],
   })).sort((a, b) => a.awakening - b.awakening || a.sort - b.sort || String(a.title).localeCompare(String(b.title), 'ja'));
 }
@@ -1344,7 +1333,6 @@ function centerMemoriaTopSummaryHtml(x) {
     skill: r.skill,
     appliedBoost: r.appliedBoost,
     conditionalEstimate: r.conditionalEstimate,
-    dataWarnings: r.dataWarnings,
   })));
 }
 
@@ -1374,7 +1362,6 @@ function centerMemoriaSkillsHtml(x) {
             techPairs: r.techPairs,
             appliedBoost: r.appliedBoost,
             conditionalEstimate: r.conditionalEstimate,
-            dataWarnings: r.dataWarnings,
           })).join('')}
         </div>
       </div>`).join('')}
@@ -1619,7 +1606,6 @@ function synchroTileHtml(item, cardId = null, showOwnership = false) {
   return `<article class="synchro-tile" data-synchro-id="${item.id}">
     <div class="synchro-info"><h3>${escapeHtml(item.displayName)}</h3>
       <p class="synchro-effect">${escapeHtml((item.passives || []).map(p => p.text).filter(Boolean).join(' / ') || item.effectText || '効果の説明なし')}</p>
-      ${sourceWarningsHtml(item.calculationWarnings)}
     </div>
     <div class="synchro-conditions"><p class="synchro-condition-count">共鳴条件（${(item.conditions || []).length}）${ownership ? ` <span class="chip">${ownershipText}</span>` : ''}</p>
       <div class="synchro-faces">${(item.conditions || []).map(c => `<figure class="synchro-face ${c.conditionType === 1 && c.conditionId === cardId ? 'is-matched-card' : ''} ${showOwnership ? ownState.keys.has(c.ownershipKey) ? 'owned-face' : 'missing-face' : ''}" data-card-key="${escapeHtml(c.ownershipKey)}">${c.image ? img(c.image, c.displayName, 'synchro-image') : '<span>画像なし</span>'}<figcaption>${escapeHtml(c.displayName)}<br>${escapeHtml(c.subtitle)}${showOwnership && ['member','center_memoria'].includes(c.targetKind) ? statisticsOwnershipToggle(c) : ''}</figcaption></figure>`).join('')}</div>

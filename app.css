@@ -272,10 +272,6 @@ section.detail { background: #f5f2f8; padding: clamp(16px, 2.4vw, 36px); }
 .summary-skill .skill-meta .chip { background: #eadcf4; color: #643581; font-size: 13px; }
 .summary-skill-sub { line-height: 1.65; }
 .summary-skill-context { color: #65566f; font-size: 12px; margin: 3px 0 7px; }
-.source-warning { border-left: 3px solid #af6d19; border-radius: 5px; background: #fff6e5; color: #70430b; padding: 10px 12px; margin-top: 10px; font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
-.source-warning strong { display: block; }
-.source-warning ul { padding-left: 18px; margin: 4px 0; }
-.source-warning p { margin: 4px 0 0; font-size: 11px; }
 .memo-boost-applied, .memo-conditional-estimate { color: #087668; font-weight: 750; font-size: 13px; line-height: 1.65; margin-top: 7px; overflow-wrap: anywhere; }
 .memo-boost-applied strong, .memo-conditional-estimate strong { display: block; }
 .memo-conditional-estimate { color: #9b4a12; }
