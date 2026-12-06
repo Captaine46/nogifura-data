@@ -425,7 +425,7 @@ function ownBonusCardHtml(card) {
     <div class="own-bonus-face">${ownRosterCardHtml(card)}<strong>${escapeHtml(card.displayName)}</strong></div>
     <label>開花 <select data-own-awakening="${card.id}" aria-label="${escapeHtml(card.displayName)} 開花" ${!owned || !state.supported ? 'disabled' : ''}>${ownOptions(options,String(state.awakening))}</select></label>
     <span class="own-bonus-status">${state.unlocked ? '✓ 最大開花' : !owned ? 'カードを押して所持登録' : !state.supported ? '開花上限を確認できません' : !(card.maxAwakeningBonuses || []).length ? '最大強化ボーナスなし' : `最大開花 Lv${state.maximum} で反映`}</span>
-    <div class="own-bonus-effects">${(card.maxAwakeningBonuses || []).map(b => `<p>${escapeHtml(b.text)}</p>`).join('')}</div>
+    <div class="own-bonus-effects">${(card.maxAwakeningBonuses || []).map(b => `<p>${escapeHtml(b.text)}</p>${sourceWarningsHtml(b.calculationWarnings)}`).join('')}</div>
   </article>`;
 }
 function ownMaximumTotals(now = Date.now()) {
